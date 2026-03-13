@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>הלוח זמנים שלי</title>
+
+<style>
+body{
+font-family: Arial;
+background:#f4f6f8;
+margin:0;
+padding:20px;
+}
+
+.container{
+max-width:600px;
+margin:auto;
+background:white;
+padding:20px;
+border-radius:12px;
+box-shadow:0 5px 15px rgba(0,0,0,0.1);
+}
+
+h1{
+text-align:center;
+}
+
+.task{
+display:flex;
+flex-direction:column;
+border-bottom:1px solid #eee;
+padding:10px 0;
+}
+
+.task-header{
+display:flex;
+align-items:center;
+gap:10px;
+}
+
+.task-time{
+font-weight:bold;
+width:70px;
+}
+
+.notes{
+margin-top:5px;
+}
+
+textarea{
+width:100%;
+height:50px;
+border-radius:6px;
+border:1px solid #ccc;
+padding:5px;
+resize:none;
+}
+
+.done{
+text-decoration:line-through;
+opacity:0.6;
+}
+
+.add-task{
+margin-top:20px;
+display:flex;
+gap:5px;
+}
+
+input{
+padding:8px;
+border-radius:6px;
+border:1px solid #ccc;
+}
+
+button{
+background:#2d8cff;
+color:white;
+border:none;
+padding:8px 14px;
+border-radius:6px;
+cursor:pointer;
+}
+
+button:hover{
+background:#1b6fe0;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>הלוח זמנים היומי שלי</h1>
+
+<div id="tasks"></div>
+
+<div class="add-task">
+<input id="timeInput" placeholder="שעה">
+<input id="taskInput" placeholder="משימה">
+<button onclick="addTask()">הוסף</button>
+</div>
+
+</div>
+
+<script>
+
+let defaultTasks = [
+
+{time:"07:30",text:"להתעורר"},
+{time:"07:35",text:"לצחצח שיניים ולשטוף פנים"},
+{time:"07:45",text:"להכין קפה"},
+{time:"08:00",text:"מקלחת / שירותים / להתלבש"},
+{time:"08:30",text:"להניח תפילין ולאכול"},
+{time:"09:00",text:"להתחיל משימות / שיווק / רעיונות"},
+{time:"12:00",text:"הפסקת צהריים"},
+{time:"12:45",text:"להתחיל פרויקטים"},
+{time:"15:00",text:"מנחה + נשנוש + הפסקה"},
+{time:"15:30",text:"סדר וארגון במחסן"},
+{time:"17:00",text:"לסגור ולהתכונן"},
+{time:"17:30",text:"אימון"},
+{time:"19:00",text:"ארוחת ערב"},
+{time:"19:30",text:"מקלחת / ערבית"},
+{time:"20:30",text:"לכתוב משימות למחר"},
+{time:"21:00",text:"זמן חופשי"},
+{time:"00:00",text:"ללכת לישון"}
+
+]
+
+let tasks = JSON.parse(localStorage.getItem("tasks")) || defaultTasks
+
+function save(){
+localStorage.setItem("tasks",JSON.stringify(tasks))
+}
+
+function render(){
+
+let container = document.getElementById("tasks")
+container.innerHTML=""
+
+tasks.forEach((task,index)=>{
+
+let div=document.createElement("div")
+div.className="task"
+
+div.innerHTML=`
+
+<div class="task-header">
+<input type="checkbox" onchange="toggle(${index})" ${task.done?"checked":""}>
+<div class="task-time">${task.time}</div>
+<div class="${task.done?"done":""}">${task.text}</div>
+</div>
+
+<div class="notes">
+<textarea placeholder="הערות..." oninput="saveNote(${index},this.value)">${task.note||""}</textarea>
+</div>
+
+`
+
+container.appendChild(div)
+
+})
+
+}
+
+function toggle(i){
+tasks[i].done=!tasks[i].done
+save()
+render()
+}
+
+function saveNote(i,val){
+tasks[i].note=val
+save()
+}
+
+function addTask(){
+
+let time=document.getElementById("timeInput").value
+let text=document.getElementById("taskInput").value
+
+if(!time||!text) return
+
+tasks.push({time:time,text:text})
+
+document.getElementById("timeInput").value=""
+document.getElementById("taskInput").value=""
+
+save()
+render()
+
+}
+
+render()
+
+</script>
+
+</body>
+</html>
